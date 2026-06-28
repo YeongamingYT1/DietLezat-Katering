@@ -506,12 +506,17 @@
 
     /**
      * Handler submit untuk Form Order Aktif.
-     * Siap dihubungkan ke Google Apps Script (Web App) / Formspree / Netlify Forms.
+     * Alur: (1) kirim data ke Google Sheets/Apps Script,
+     *       (2) susun teks pesanan,
+     *       (3) auto-redirect ke WhatsApp admin dengan teks tersebut.
      */
     function initOrderForm() {
       const form = document.getElementById('orderForm');
       const submitBtn = document.getElementById('submitOrderBtn');
       const statusBox = document.getElementById('formStatus');
+
+      // Nomor WhatsApp admin/penerima pesanan (format internasional 62, tanpa "0" di depan)
+      const ADMIN_WHATSAPP_NUMBER = '6281234567890';
 
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -521,17 +526,58 @@
           return;
         }
 
-        // Kumpulkan data form ke dalam object
-        const durasiInput = form.querySelector('input[name="durasiBerlangganan"]:checked');
-        const orderData = {
-          namaLengkap: form.namaLengkap.value.trim(),
-          nomorWhatsapp: form.nomorWhatsapp.value.trim(),
-          paketMenu: form.paketMenu.value,
-          alamatPengiriman: form.alamatPengiriman.value.trim(),
+        const orderData = collectOrderData(form);
+
+        // Buka tab kosong SEKARANG, selagi masih dalam konteks klik user.
+        // Ini penting: browser sering memblokir window.open() yang dipanggil
+        // SETELAH proses async (fetch) selesai karena dianggap "popup" liar.
+        // Dengan membuka tab kosong lebih dulu, kita tinggal mengisi
+        // alamatnya nanti setelah data pesanan siap.
+        const waTab = window.open('', '_blank');
+
+        setLoadingState(true);
+        hideStatus();
+
+        try {
+          // 1. Kirim data pesanan ke backend Google Sheets / Apps Script
+          await submitOrderToSheet(orderData);
+          showStatus(
+            'success',
+            'Pesanan berhasil dikirim! Kamu akan diarahkan ke WhatsApp admin untuk konfirmasi.'
+          );
+          form.reset();
+        } catch (error) {
+          console.error('Gagal mengirim pesanan ke spreadsheet:', error);
+          showStatus(
+            'error',
+            'Sinkronisasi ke spreadsheet gagal, tapi pesanan tetap akan diteruskan ke admin via WhatsApp.'
+          );
+        } finally {
+          setLoadingState(false);
+          // 2 & 3. Susun teks pesanan dan arahkan ke WhatsApp admin
+          redirectToAdminWhatsApp(orderData, waTab);
+        }
+      });
+
+      /**
+       * Mengumpulkan seluruh input form menjadi satu object data pesanan.
+       */
+      function collectOrderData(formEl) {
+        const durasiInput = formEl.querySelector('input[name="durasiBerlangganan"]:checked');
+        return {
+          namaLengkap: formEl.namaLengkap.value.trim(),
+          nomorWhatsapp: formEl.nomorWhatsapp.value.trim(),
+          paketMenu: formEl.paketMenu.value,
+          alamatPengiriman: formEl.alamatPengiriman.value.trim(),
           durasiBerlangganan: durasiInput ? durasiInput.value : '',
           timestamp: new Date().toISOString(),
         };
+      }
 
+      /**
+       * Mengirim data pesanan ke Google Sheets (via Apps Script) / Formspree / Netlify Forms.
+       */
+      function submitOrderToSheet(orderData) {
         // ============================================================
         // 🔧 TODO UNTUK DEVELOPER:
         // Ganti string di bawah ini dengan URL Web App dari
@@ -543,35 +589,48 @@
         // ============================================================
         const SCRIPT_URL = "PASTE_URL_GOOGLE_APPS_SCRIPT_ANDA_DI_SINI";
 
-        setLoadingState(true);
-        hideStatus();
+        // Catatan: Apps Script Web App umumnya butuh mode 'no-cors' bila
+        // tidak dikonfigurasi CORS khusus, sehingga response tidak bisa
+        // dibaca isinya — kita anggap berhasil bila tidak ada exception.
+        return fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData),
+        });
+      }
 
-        try {
-          // Catatan: Apps Script Web App umumnya butuh mode 'no-cors' bila
-          // tidak dikonfigurasi CORS khusus, sehingga response tidak bisa
-          // dibaca isinya — kita anggap berhasil bila tidak ada exception.
-          await fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(orderData),
-          });
+      /**
+       * Menyusun teks pesanan WhatsApp yang rapi & estetik untuk admin.
+       * Gunakan \n (line break biasa) — encodeURIComponent otomatis
+       * mengubahnya jadi %0A saat dimasukkan ke URL.
+       */
+      function buildAdminWhatsAppMessage(orderData) {
+        return (
+          `*PESANAN BARU - DIETLEZAT KATERING*\n` +
+          `• *Nama:* ${orderData.namaLengkap}\n` +
+          `• *WhatsApp:* ${orderData.nomorWhatsapp}\n` +
+          `• *Paket:* ${orderData.paketMenu}\n` +
+          `• *Durasi:* ${orderData.durasiBerlangganan}\n` +
+          `• *Alamat:* ${orderData.alamatPengiriman}`
+        );
+      }
 
-          showStatus(
-            'success',
-            'Pesanan berhasil dikirim! Tim kami akan segera menghubungi Anda via WhatsApp untuk konfirmasi.'
-          );
-          form.reset();
-        } catch (error) {
-          console.error('Gagal mengirim pesanan ke spreadsheet:', error);
-          showStatus(
-            'error',
-            'Terjadi kendala saat mengirim pesanan. Silakan coba lagi, atau konfirmasi langsung lewat tombol WhatsApp di pojok kanan bawah.'
-          );
-        } finally {
-          setLoadingState(false);
+      /**
+       * Mengarahkan tab (yang sudah disiapkan di awal submit) ke link WhatsApp
+       * berisi teks pesanan, sehingga admin langsung menerima detail order.
+       */
+      function redirectToAdminWhatsApp(orderData, existingTab) {
+        const message = buildAdminWhatsAppMessage(orderData);
+        const waLink = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+        if (existingTab) {
+          existingTab.location.href = waLink;
+        } else {
+          // Fallback: jika tab kosong di awal gagal dibuka (popup diblokir browser)
+          window.open(waLink, '_blank');
         }
-      });
+      }
 
       function setLoadingState(isLoading) {
         submitBtn.disabled = isLoading;
