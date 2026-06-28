@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DietLezat Katering — Catering Sehat Harian Tanpa Ribet</title>
+<meta name="description" content="DietLezat Katering: catering sehat harian untuk Weight Loss, Muscle Building, dan Clean Eating. Bahan segar, antar tepat waktu, langsung order via WhatsApp." />
+
+<!-- ===================== GOOGLE FONTS ===================== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+<!-- ===================== TAILWIND CDN ===================== -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  // Konfigurasi tema Tailwind: warna utama hijau daun segar & putih,
+  // plus warna pendukung (aksen oranye untuk harga/CTA & krem untuk background selang-seling).
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          primary: {
+            DEFAULT: '#4CAF50', // Hijau daun segar (warna utama brand)
+            dark: '#2E7D32',
+            light: '#E8F5E9',
+          },
+          accent: '#FF8A3D', // Oranye hangat untuk harga & highlight (kontras dgn hijau)
+          cream: '#FAFAF8',
+          ink: '#22291F',
+        },
+        fontFamily: {
+          display: ['Poppins', 'sans-serif'], // Font judul: tegas & ramah
+          sans: ['Inter', 'sans-serif'],        // Font body: bersih & mudah dibaca
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  /* ===================== CUSTOM CSS KECIL ===================== */
+  /* Offset scroll agar konten tidak tertutup navbar sticky saat smooth-scroll */
+  section[id] { scroll-margin-top: 84px; }
+
+  /* Bentuk "daun" (leaf badge) sebagai elemen signature brand di kartu harga */
+  .leaf-badge {
+    border-radius: 50% 50% 50% 4px;
+    transform: rotate(-45deg);
+  }
+  .leaf-badge > * { transform: rotate(45deg); }
+
+  /* Pola titik halus bernuansa "daun" untuk background hero (dekorasi ringan) */
+  .leaf-pattern {
+    background-image: radial-gradient(#4CAF50 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+
+  /* Hormati preferensi reduced motion pengguna */
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+
+<body class="font-sans text-ink bg-white antialiased">
+
+  <!-- ===================== NAVBAR ===================== -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-sm transition-shadow">
+    <nav class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-2 font-display font-bold text-lg text-primary-dark">
+        <svg class="w-7 h-7 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17 1.93.6 3.34.39 4-1 7.1-4 9-9 1-2.5 1.5-5 2-9-3.93.86-6.93 1.94-9 4-1.6 1.6-2.83 3.5-3.5 5.5.5-.3 1-1.7 1.5-2.5C12 5.5 14 4 17 3v5z"/>
+        </svg>
+        DietLezat Katering
+      </a>
+
+      <!-- Menu desktop -->
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-ink/80">
+        <li><a href="#kenapa" class="hover:text-primary-dark transition-colors">Kenapa Kami</a></li>
+        <li><a href="#paket" class="hover:text-primary-dark transition-colors">Paket Menu</a></li>
+        <li><a href="#testimoni" class="hover:text-primary-dark transition-colors">Testimoni</a></li>
+      </ul>
+
+      <div class="hidden md:flex items-center gap-3">
+        <a href="#form-order" class="px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+          Pesan Sekarang
+        </a>
+      </div>
+
+      <!-- Tombol hamburger (mobile) -->
+      <button id="menuToggleBtn" aria-label="Buka menu" aria-expanded="false" class="md:hidden p-2 text-primary-dark">
+        <svg id="iconMenuOpen" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <svg id="iconMenuClose" class="w-7 h-7 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </nav>
+
+    <!-- Menu mobile (collapsible) -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-primary-light bg-white px-5 pb-4">
+      <ul class="flex flex-col gap-3 pt-4 text-sm font-medium text-ink/80">
+        <li><a href="#kenapa" class="block py-1">Kenapa Kami</a></li>
+        <li><a href="#paket" class="block py-1">Paket Menu</a></li>
+        <li><a href="#testimoni" class="block py-1">Testimoni</a></li>
+        <li>
+          <a href="#form-order" class="block text-center mt-2 px-5 py-2.5 rounded-full bg-primary text-white font-semibold">
+            Pesan Sekarang
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="pt-16">
+
+    <!-- ===================== HERO ===================== -->
+    <section id="hero" class="relative overflow-hidden bg-cream">
+      <div class="absolute inset-0 leaf-pattern opacity-[0.06] pointer-events-none"></div>
+      <!-- Blob dekoratif bernuansa daun -->
+      <div class="absolute -top-10 -right-24 w-72 h-72 bg-primary-light rounded-[45%_55%_60%_40%] blur-2xl opacity-70 pointer-events-none"></div>
+
+      <div class="relative max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <p class="inline-flex items-center gap-2 text-sm font-semibold text-primary-dark bg-primary-light px-4 py-1.5 rounded-full">
+            🥗 Catering Sehat Harian
+          </p>
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight mt-5 text-ink">
+            Sehat Itu Mudah,<br /> Tanpa Ribet Masak.
+          </h1>
+          <p class="mt-5 text-base sm:text-lg text-ink/70 max-w-md">
+            DietLezat Katering menyiapkan menu harian sesuai tujuanmu — turun berat badan, bentuk otot, atau sekadar makan bersih — diantar segar setiap hari.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#paket" class="px-6 py-3.5 rounded-full bg-primary text-white font-semibold hover:bg-primary-dark transition-colors shadow-lg shadow-primary/20">
+              Lihat Paket Menu
+            </a>
+            <a
+              href="https://wa.me/6281234567890?text=Halo%20DietLezat%20Katering%2C%20saya%20ingin%20tanya-tanya%20soal%20paket%20menu%20diet%20sehat."
+              target="_blank" rel="noopener"
+              class="px-6 py-3.5 rounded-full border-2 border-primary text-primary-dark font-semibold hover:bg-primary-light transition-colors flex items-center gap-2"
+            >
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.32A8.86 8.86 0 0 0 12.05 3.5C7.42 3.5 3.66 7.25 3.66 11.88c0 1.55.42 3 1.15 4.27L3.5 20.5l4.5-1.27a8.4 8.4 0 0 0 4.05 1.03h.01c4.62 0 8.38-3.75 8.38-8.38 0-2.24-.88-4.34-2.44-5.9l-.4-.16Zm-5.55 12.9h-.01a6.98 6.98 0 0 1-3.55-.97l-.25-.15-2.65.75.73-2.59-.17-.27a6.96 6.96 0 0 1-1.07-3.71c0-3.85 3.13-6.98 6.98-6.98 1.87 0 3.62.73 4.94 2.05a6.93 6.93 0 0 1 2.04 4.94c0 3.85-3.14 6.93-6.99 6.93Zm3.83-5.22c-.21-.1-1.24-.61-1.43-.68-.19-.07-.34-.1-.48.1-.14.21-.55.68-.68.82-.12.14-.25.16-.46.05-1.24-.62-2.06-1.1-2.88-2.5-.22-.37.22-.35.62-1.16.07-.14.04-.26-.03-.37-.07-.1-.59-1.42-.8-1.94-.21-.5-.43-.43-.59-.44-.15-.01-.32-.01-.49-.01-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.09 0 1.23.9 2.42 1.02 2.59.12.16 1.69 2.58 4.1 3.51 2 .77 2.41.62 2.85.58.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.15-.06-.1-.21-.16-.42-.27Z"/></svg>
+              Tanya via WhatsApp
+            </a>
+          </div>
+
+          <!-- Trust badges kecil, bukan stat besar bergradien -->
+          <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/60">
+            <span class="flex items-center gap-1.5">✅ Bahan segar setiap hari</span>
+            <span class="flex items-center gap-1.5">✅ Disusun bareng ahli gizi</span>
+            <span class="flex items-center gap-1.5">✅ Antar tepat waktu</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <img
+            src="https://placehold.co/560x560/E8F5E9/2E7D32?text=Foto+Hero+DietLezat"
+            alt="Menu catering sehat DietLezat Katering"
+            class="w-full max-w-md mx-auto rounded-[2.5rem] shadow-2xl object-cover aspect-square"
+          />
+          <!-- TODO: Ganti src di atas dengan foto asli, contoh: "hero-katering.jpg" -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== KENAPA PILIH KAMI ===================== -->
+    <section id="kenapa" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Kenapa Pilih DietLezat?</h2>
+        <p class="mt-3 text-ink/60">Kami percaya makan sehat harusnya tetap enak, praktis, dan konsisten — bukan beban tambahan di tengah hari yang sibuk.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <!-- Card benefit 1 -->
+        <div class="p-6 rounded-2xl bg-primary-light/60 hover:bg-primary-light transition-colors">
+          <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl mb-4">👩‍🍳</div>
+          <h3 class="font-display font-semibold text-ink mb-1.5">Disusun Ahli Gizi</h3>
+          <p class="text-sm text-ink/60">Setiap menu dirancang bersama ahli gizi agar porsi dan nutrisinya pas dengan tujuanmu.</p>
+        </div>
+        <!-- Card benefit 2 -->
+        <div class="p-6 rounded-2xl bg-primary-light/60 hover:bg-primary-light transition-colors">
+          <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl mb-4">🥬</div>
+          <h3 class="font-display font-semibold text-ink mb-1.5">Bahan Segar Harian</h3>
+          <p class="text-sm text-ink/60">Belanja dan masak setiap hari, tanpa pengawet, biar rasa & nutrisinya tetap maksimal.</p>
+        </div>
+        <!-- Card benefit 3 -->
+        <div class="p-6 rounded-2xl bg-primary-light/60 hover:bg-primary-light transition-colors">
+          <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl mb-4">🛵</div>
+          <h3 class="font-display font-semibold text-ink mb-1.5">Antar Tepat Waktu</h3>
+          <p class="text-sm text-ink/60">Dijadwalkan setiap pagi/siang sesuai area, jadi makan sehat tidak pernah terlambat.</p>
+        </div>
+        <!-- Card benefit 4 -->
+        <div class="p-6 rounded-2xl bg-primary-light/60 hover:bg-primary-light transition-colors">
+          <div class="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-2xl mb-4">🎯</div>
+          <h3 class="font-display font-semibold text-ink mb-1.5">Sesuai Tujuanmu</h3>
+          <p class="text-sm text-ink/60">Pilih paket sesuai goal: turun berat badan, bentuk otot, atau pola makan bersih.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PAKET MENU & HARGA ===================== -->
+    <section id="paket" class="bg-cream py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Paket Menu & Harga</h2>
+          <p class="mt-3 text-ink/60">Semua paket dihitung per minggu, langsung diantar ke alamatmu setiap hari.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-7">
+
+          <!-- ===== Paket A: Weight Loss ===== -->
+          <article class="bg-white rounded-3xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden flex flex-col">
+            <img
+              src="https://placehold.co/400x280/4CAF50/FFFFFF?text=Weight+Loss"
+              alt="Paket A - Weight Loss"
+              class="w-full h-48 object-cover"
+            />
+            <!-- TODO: Ganti src di atas dengan: "menu-weightloss.jpg" -->
+            <div class="p-6 flex flex-col flex-1">
+              <h3 class="font-display font-bold text-xl text-ink">Paket A — Weight Loss</h3>
+              <p class="mt-2 text-sm text-ink/60 flex-1">Rendah kalori, tinggi protein & serat untuk membantu menurunkan berat badan secara sehat dan tetap berenergi.</p>
+              <div class="mt-5 flex items-center gap-3">
+                <span class="leaf-badge w-14 h-14 bg-accent flex items-center justify-center shrink-0">
+                  <span class="text-white text-[11px] font-bold leading-none">Hemat</span>
+                </span>
+                <div>
+                  <p class="font-display font-extrabold text-lg text-primary-dark">Rp 450.000</p>
+                  <p class="text-xs text-ink/50">/ minggu</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-pilih-paket mt-5 w-full py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                data-paket="Paket A - Weight Loss"
+              >
+                Pilih Paket Ini
+              </button>
+            </div>
+          </article>
+
+          <!-- ===== Paket B: Muscle Building ===== -->
+          <article class="bg-white rounded-3xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden flex flex-col">
+            <img
+              src="https://placehold.co/400x280/2E7D32/FFFFFF?text=Muscle+Building"
+              alt="Paket B - Muscle Building"
+              class="w-full h-48 object-cover"
+            />
+            <!-- TODO: Ganti src di atas dengan: "menu-muscle.jpg" -->
+            <div class="p-6 flex flex-col flex-1">
+              <h3 class="font-display font-bold text-xl text-ink">Paket B — Muscle Building</h3>
+              <p class="mt-2 text-sm text-ink/60 flex-1">Tinggi protein dengan kalori seimbang, dirancang untuk mendukung pertumbuhan otot secara maksimal.</p>
+              <div class="mt-5 flex items-center gap-3">
+                <span class="leaf-badge w-14 h-14 bg-accent flex items-center justify-center shrink-0">
+                  <span class="text-white text-[11px] font-bold leading-none">Populer</span>
+                </span>
+                <div>
+                  <p class="font-display font-extrabold text-lg text-primary-dark">Rp 550.000</p>
+                  <p class="text-xs text-ink/50">/ minggu</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-pilih-paket mt-5 w-full py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                data-paket="Paket B - Muscle Building"
+              >
+                Pilih Paket Ini
+              </button>
+            </div>
+          </article>
+
+          <!-- ===== Paket C: Clean Eating ===== -->
+          <article class="bg-white rounded-3xl shadow-sm hover:shadow-xl transition-shadow overflow-hidden flex flex-col">
+            <img
+              src="https://placehold.co/400x280/81C784/FFFFFF?text=Clean+Eating"
+              alt="Paket C - Clean Eating"
+              class="w-full h-48 object-cover"
+            />
+            <!-- TODO: Ganti src di atas dengan: "menu-clean.jpg" -->
+            <div class="p-6 flex flex-col flex-1">
+              <h3 class="font-display font-bold text-xl text-ink">Paket C — Clean Eating</h3>
+              <p class="mt-2 text-sm text-ink/60 flex-1">Menu whole-food minim proses, kaya nutrisi alami, cocok untuk gaya hidup makan bersih sehari-hari.</p>
+              <div class="mt-5 flex items-center gap-3">
+                <span class="leaf-badge w-14 h-14 bg-accent flex items-center justify-center shrink-0">
+                  <span class="text-white text-[11px] font-bold leading-none">Termurah</span>
+                </span>
+                <div>
+                  <p class="font-display font-extrabold text-lg text-primary-dark">Rp 400.000</p>
+                  <p class="text-xs text-ink/50">/ minggu</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-pilih-paket mt-5 w-full py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary-dark transition-colors"
+                data-paket="Paket C - Clean Eating"
+              >
+                Pilih Paket Ini
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TESTIMONI ===================== -->
+    <section id="testimoni" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-ink">Apa Kata Pelanggan</h2>
+        <p class="mt-3 text-ink/60">Cerita asli dari pelanggan yang sudah berlangganan DietLezat Katering.</p>
+      </div>
+
+      <!-- TODO: Ganti / tambahkan testimoni asli pelanggan Anda di bawah ini -->
+      <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <blockquote class="p-6 rounded-2xl bg-primary-light/50 border border-primary-light">
+          <p class="text-amber-500 text-sm mb-3">★★★★★</p>
+          <p class="text-ink/80 text-sm leading-relaxed">"Makanannya enak banget, gak berasa kayak lagi diet hambar. BB turun 4kg sebulan!"</p>
+          <footer class="mt-4 text-sm font-semibold text-primary-dark">Budi, Jakarta</footer>
+        </blockquote>
+        <blockquote class="p-6 rounded-2xl bg-primary-light/50 border border-primary-light">
+          <p class="text-amber-500 text-sm mb-3">★★★★★</p>
+          <p class="text-ink/80 text-sm leading-relaxed">"Praktis banget buat yang sibuk kerja, gak perlu masak lagi. Menunya juga variatif!"</p>
+          <footer class="mt-4 text-sm font-semibold text-primary-dark">Sinta, Bandung</footer>
+        </blockquote>
+        <blockquote class="p-6 rounded-2xl bg-primary-light/50 border border-primary-light">
+          <p class="text-amber-500 text-sm mb-3">★★★★★</p>
+          <p class="text-ink/80 text-sm leading-relaxed">"Awalnya ragu, tapi setelah coba paket Muscle Building badan jadi lebih berisi dan bertenaga."</p>
+          <footer class="mt-4 text-sm font-semibold text-primary-dark">Andi, Surabaya</footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ===================== FORM ORDER AKTIF ===================== -->
+    <section id="form-order" class="bg-primary-dark py-16 sm:py-20">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8">
+        <div class="text-center mb-10">
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Form Order Aktif</h2>
+          <p class="mt-3 text-primary-light/90">Isi data di bawah, tim kami akan menghubungi via WhatsApp untuk konfirmasi pesanan.</p>
+        </div>
+
+        <form id="orderForm" name="orderForm" class="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 space-y-5" novalidate>
+
+          <!-- Nama Lengkap -->
+          <div>
+            <label for="namaLengkap" class="block text-sm font-semibold text-ink mb-1.5">Nama Lengkap</label>
+            <input
+              type="text" id="namaLengkap" name="namaLengkap" required
+              placeholder="Contoh: Siti Aminah"
+              class="w-full px-4 py-3 rounded-xl border border-ink/15 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            />
+          </div>
+
+          <!-- Nomor WhatsApp -->
+          <div>
+            <label for="nomorWhatsapp" class="block text-sm font-semibold text-ink mb-1.5">Nomor WhatsApp</label>
+            <input
+              type="tel" id="nomorWhatsapp" name="nomorWhatsapp" required
+              pattern="^[0-9+\-\s]{9,15}$"
+              placeholder="Contoh: 0812xxxxxxx"
+              class="w-full px-4 py-3 rounded-xl border border-ink/15 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            />
+          </div>
+
+          <!-- Pilihan Paket Menu -->
+          <div>
+            <label for="paketMenu" class="block text-sm font-semibold text-ink mb-1.5">Pilihan Paket Menu</label>
+            <select
+              id="paketMenu" name="paketMenu" required
+              class="w-full px-4 py-3 rounded-xl border border-ink/15 bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+            >
+              <option value="" disabled selected>— Pilih salah satu paket —</option>
+              <option value="Paket A - Weight Loss">Paket A — Weight Loss (Rp 450.000/minggu)</option>
+              <option value="Paket B - Muscle Building">Paket B — Muscle Building (Rp 550.000/minggu)</option>
+              <option value="Paket C - Clean Eating">Paket C — Clean Eating (Rp 400.000/minggu)</option>
+            </select>
+          </div>
+
+          <!-- Alamat Pengiriman -->
+          <div>
+            <label for="alamatPengiriman" class="block text-sm font-semibold text-ink mb-1.5">Alamat Pengiriman</label>
+            <textarea
+              id="alamatPengiriman" name="alamatPengiriman" required rows="3"
+              placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota, patokan (jika ada)"
+              class="w-full px-4 py-3 rounded-xl border border-ink/15 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Durasi Berlangganan -->
+          <div>
+            <span class="block text-sm font-semibold text-ink mb-2">Durasi Berlangganan</span>
+            <div class="grid grid-cols-2 gap-3">
+              <label for="durasi1Minggu" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-ink/15 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-light has-[:checked]:text-primary-dark font-medium text-sm transition-colors">
+                <input type="radio" id="durasi1Minggu" name="durasiBerlangganan" value="1 Minggu" required class="accent-primary" />
+                1 Minggu
+              </label>
+              <label for="durasi1Bulan" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-ink/15 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-primary-light has-[:checked]:text-primary-dark font-medium text-sm transition-colors">
+                <input type="radio" id="durasi1Bulan" name="durasiBerlangganan" value="1 Bulan" required class="accent-primary" />
+                1 Bulan
+              </label>
+            </div>
+          </div>
+
+          <!-- Status pengiriman form (diisi oleh JavaScript) -->
+          <div id="formStatus" class="hidden text-sm rounded-xl px-4 py-3"></div>
+
+          <!-- Submit -->
+          <button
+            type="submit" id="submitOrderBtn"
+            class="w-full py-3.5 rounded-full bg-primary text-white font-semibold hover:bg-primary-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Kirim Pesanan
+          </button>
+          <p class="text-center text-xs text-ink/50">Dengan mengirim form ini, Anda akan dihubungi oleh tim DietLezat via WhatsApp.</p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-ink text-white/80 py-10">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-display font-bold text-white">
+        <svg class="w-6 h-6 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17 1.93.6 3.34.39 4-1 7.1-4 9-9 1-2.5 1.5-5 2-9-3.93.86-6.93 1.94-9 4-1.6 1.6-2.83 3.5-3.5 5.5.5-.3 1-1.7 1.5-2.5C12 5.5 14 4 17 3v5z"/>
+        </svg>
+        DietLezat Katering
+      </div>
+      <p class="text-sm">📍 Bandung &nbsp;•&nbsp; 📱 0812-3456-7890</p>
+      <p class="text-xs text-white/50">© 2026 DietLezat Katering. Semua hak dilindungi.</p>
+    </div>
+  </footer>
+
+  <!-- ===================== FLOATING WHATSAPP BUTTON ===================== -->
+  <a
+    href="https://wa.me/6281234567890?text=Halo%20DietLezat%20Katering%2C%20saya%20ingin%20tanya-tanya."
+    target="_blank" rel="noopener" aria-label="Chat WhatsApp DietLezat Katering"
+    class="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-[#25D366] shadow-xl flex items-center justify-center hover:scale-105 transition-transform"
+  >
+    <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.32A8.86 8.86 0 0 0 12.05 3.5C7.42 3.5 3.66 7.25 3.66 11.88c0 1.55.42 3 1.15 4.27L3.5 20.5l4.5-1.27a8.4 8.4 0 0 0 4.05 1.03h.01c4.62 0 8.38-3.75 8.38-8.38 0-2.24-.88-4.34-2.44-5.9l-.4-.16Zm-5.55 12.9h-.01a6.98 6.98 0 0 1-3.55-.97l-.25-.15-2.65.75.73-2.59-.17-.27a6.96 6.96 0 0 1-1.07-3.71c0-3.85 3.13-6.98 6.98-6.98 1.87 0 3.62.73 4.94 2.05a6.93 6.93 0 0 1 2.04 4.94c0 3.85-3.14 6.93-6.99 6.93Zm3.83-5.22c-.21-.1-1.24-.61-1.43-.68-.19-.07-.34-.1-.48.1-.14.21-.55.68-.68.82-.12.14-.25.16-.46.05-1.24-.62-2.06-1.1-2.88-2.5-.22-.37.22-.35.62-1.16.07-.14.04-.26-.03-.37-.07-.1-.59-1.42-.8-1.94-.21-.5-.43-.43-.59-.44-.15-.01-.32-.01-.49-.01-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.09 0 1.23.9 2.42 1.02 2.59.12.16 1.69 2.58 4.1 3.51 2 .77 2.41.62 2.85.58.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.04.14-1.15-.06-.1-.21-.16-.42-.27Z"/></svg>
+  </a>
+
+  <!-- ===================== VANILLA JAVASCRIPT (MODULAR) ===================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      initNavbarScrollEffect();
+      initMobileMenu();
+      initPaketButtons();
+      initOrderForm();
+    });
+
+    /**
+     * Menambahkan shadow pada navbar saat halaman discroll,
+     * supaya navbar terlihat "mengambang" di atas konten.
+     */
+    function initNavbarScrollEffect() {
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > 8) {
+          navbar.classList.add('shadow-md');
+        } else {
+          navbar.classList.remove('shadow-md');
+        }
+      });
+    }
+
+    /**
+     * Mengatur buka/tutup menu mobile (hamburger).
+     */
+    function initMobileMenu() {
+      const toggleBtn = document.getElementById('menuToggleBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      const iconOpen = document.getElementById('iconMenuOpen');
+      const iconClose = document.getElementById('iconMenuClose');
+
+      toggleBtn.addEventListener('click', function () {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+        iconClose.classList.toggle('hidden');
+        toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      // Tutup menu mobile otomatis saat salah satu link diklik
+      mobileMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          mobileMenu.classList.add('hidden');
+          iconOpen.classList.remove('hidden');
+          iconClose.classList.add('hidden');
+        });
+      });
+    }
+
+    /**
+     * Saat tombol "Pilih Paket Ini" di kartu menu diklik:
+     * otomatis isi <select id="paketMenu"> di form, lalu scroll ke form order.
+     */
+    function initPaketButtons() {
+      const paketSelect = document.getElementById('paketMenu');
+      document.querySelectorAll('.btn-pilih-paket').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const paketValue = btn.getAttribute('data-paket');
+          paketSelect.value = paketValue;
+          document.getElementById('form-order').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+    }
+
+    /**
+     * Handler submit untuk Form Order Aktif.
+     * Siap dihubungkan ke Google Apps Script (Web App) / Formspree / Netlify Forms.
+     */
+    function initOrderForm() {
+      const form = document.getElementById('orderForm');
+      const submitBtn = document.getElementById('submitOrderBtn');
+      const statusBox = document.getElementById('formStatus');
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        // Kumpulkan data form ke dalam object
+        const durasiInput = form.querySelector('input[name="durasiBerlangganan"]:checked');
+        const orderData = {
+          namaLengkap: form.namaLengkap.value.trim(),
+          nomorWhatsapp: form.nomorWhatsapp.value.trim(),
+          paketMenu: form.paketMenu.value,
+          alamatPengiriman: form.alamatPengiriman.value.trim(),
+          durasiBerlangganan: durasiInput ? durasiInput.value : '',
+          timestamp: new Date().toISOString(),
+        };
+
+        // ============================================================
+        // 🔧 TODO UNTUK DEVELOPER:
+        // Ganti string di bawah ini dengan URL Web App dari
+        // Google Apps Script Anda (Deploy > Web App > Copy URL),
+        // atau dengan endpoint Formspree / Netlify Forms.
+        //
+        // Contoh format Google Apps Script:
+        // const SCRIPT_URL = "https://script.google.com/macros/s/XXXXXXXXXXXX/exec";
+        // ============================================================
+        const SCRIPT_URL = "PASTE_URL_GOOGLE_APPS_SCRIPT_ANDA_DI_SINI";
+
+        setLoadingState(true);
+        hideStatus();
+
+        try {
+          // Catatan: Apps Script Web App umumnya butuh mode 'no-cors' bila
+          // tidak dikonfigurasi CORS khusus, sehingga response tidak bisa
+          // dibaca isinya — kita anggap berhasil bila tidak ada exception.
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData),
+          });
+
+          showStatus(
+            'success',
+            'Pesanan berhasil dikirim! Tim kami akan segera menghubungi Anda via WhatsApp untuk konfirmasi.'
+          );
+          form.reset();
+        } catch (error) {
+          console.error('Gagal mengirim pesanan ke spreadsheet:', error);
+          showStatus(
+            'error',
+            'Terjadi kendala saat mengirim pesanan. Silakan coba lagi, atau konfirmasi langsung lewat tombol WhatsApp di pojok kanan bawah.'
+          );
+        } finally {
+          setLoadingState(false);
+        }
+      });
+
+      function setLoadingState(isLoading) {
+        submitBtn.disabled = isLoading;
+        submitBtn.textContent = isLoading ? 'Mengirim...' : 'Kirim Pesanan';
+      }
+
+      function showStatus(type, message) {
+        statusBox.classList.remove('hidden', 'bg-primary-light', 'text-primary-dark', 'bg-red-50', 'text-red-600');
+        if (type === 'success') {
+          statusBox.classList.add('bg-primary-light', 'text-primary-dark');
+        } else {
+          statusBox.classList.add('bg-red-50', 'text-red-600');
+        }
+        statusBox.textContent = message;
+      }
+
+      function hideStatus() {
+        statusBox.classList.add('hidden');
+      }
+    }
+  </script>
+
+</body>
+</html>
